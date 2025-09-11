@@ -202,7 +202,7 @@ function update(source) {
       event.stopPropagation();
     });
 
-  const rectW = 300, rectH = 150;
+  const rectW = 320, rectH = 180;
   nodeEnter.filter(d => d.data.id !== "___fake_root___")
     .append("rect")
     .attr("x", -rectW/2).attr("y", -rectH/2)
@@ -321,6 +321,7 @@ rotateSlider.addEventListener("input", ()=>{
 </script>
 </body>
 </html>
+
 
 
 
