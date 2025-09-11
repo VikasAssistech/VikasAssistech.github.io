@@ -231,7 +231,7 @@ function update(source) {
 
     gNode.append("text").attr("class","gen-label").attr("x",0).attr("y",yPos).attr("text-anchor","middle")
       .text("Gen " + (members[0]?.generation || members[1]?.generation || "-"));
-    yPos += 18;
+    yPos += 24;
 
     if (members[0]) {
       const m = members[0];
@@ -336,6 +336,7 @@ rotateSlider.addEventListener("input", ()=>{
 </script>
 </body>
 </html>
+
 
 
 
