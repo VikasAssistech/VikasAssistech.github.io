@@ -231,33 +231,33 @@ function update(source) {
 
     gNode.append("text").attr("class","gen-label").attr("x",0).attr("y",yPos).attr("text-anchor","middle")
       .text("Gen " + (members[0]?.generation || members[1]?.generation || "-"));
-    yPos += 22;
+    yPos += 18;
 
     if (members[0]) {
       const m = members[0];
       const full = (m.name?.first || "") + (m.name?.last ? " " + m.name.last : "");
       const t = gNode.append("text").attr("class","name").attr("x",0).attr("y",yPos).attr("text-anchor","middle").text(full);
       // wrapText(t, 200);
-      yPos += 18;
+      yPos += 14;
       if (m.dob || m.dod) {
         gNode.append("text").attr("class","dobdod").attr("x",0).attr("y",yPos).attr("text-anchor","middle")
           .text((m.dob ? "dob. " + formatDate(m.dob) : "") + (m.dod ? " - dod. " + formatDate(m.dod) : ""));
-        yPos += 20;
+        yPos += 18;
       }
     }
 
     if (members.length > 1) {
       gNode.append("text").attr("class","heart").attr("x",0).attr("y",yPos).attr("text-anchor","middle").text("❤️");
-      yPos += 20;
+      yPos += 18;
 
       const m2 = members[1];
       const full2 = (m2.name?.first || "") + (m2.name?.last ? " " + m2.name.last : "");
       const t2 = gNode.append("text").attr("class","name").attr("x",0).attr("y",yPos).attr("text-anchor","middle").text(full2);
       // wrapText(t2, 200);
-      yPos += 22;
+      yPos += 14;
       if (m2.dob || m2.dod) {
         gNode.append("text").attr("class","dobdod").attr("x",0).attr("y",yPos).attr("text-anchor","middle")
-          .text((m2.dob ? "b. " + formatDate(m2.dob) : "") + (m2.dod ? " - d. " + formatDate(m2.dod) : ""));
+          .text((m2.dob ? "dob. " + formatDate(m2.dob) : "") + (m2.dod ? " - dod. " + formatDate(m2.dod) : ""));
       }
     }
   });
@@ -336,6 +336,7 @@ rotateSlider.addEventListener("input", ()=>{
 </script>
 </body>
 </html>
+
 
 
 
