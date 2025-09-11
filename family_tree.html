@@ -237,7 +237,7 @@ function update(source) {
       const m = members[0];
       const full = (m.name?.first || "") + (m.name?.last ? " " + m.name.last : "");
       const t = gNode.append("text").attr("class","name").attr("x",0).attr("y",yPos).attr("text-anchor","middle").text(full);
-      wrapText(t, 200);
+      // wrapText(t, 200);
       yPos += 28;
       if (m.dob || m.dod) {
         gNode.append("text").attr("class","dobdod").attr("x",0).attr("y",yPos).attr("text-anchor","middle")
@@ -253,7 +253,7 @@ function update(source) {
       const m2 = members[1];
       const full2 = (m2.name?.first || "") + (m2.name?.last ? " " + m2.name.last : "");
       const t2 = gNode.append("text").attr("class","name").attr("x",0).attr("y",yPos).attr("text-anchor","middle").text(full2);
-      wrapText(t2, 200);
+      // wrapText(t2, 200);
       yPos += 24;
       if (m2.dob || m2.dod) {
         gNode.append("text").attr("class","dobdod").attr("x",0).attr("y",yPos).attr("text-anchor","middle")
@@ -336,6 +336,7 @@ rotateSlider.addEventListener("input", ()=>{
 </script>
 </body>
 </html>
+
 
 
 
