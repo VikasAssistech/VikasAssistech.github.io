@@ -142,25 +142,19 @@ function collapse(node) {
   }
 }
 
-function wrapText(text, width) {
+function wrapText(text, width, lineHeight = 1.2) {
   text.each(function() {
     const textEl = d3.select(this);
     const words = textEl.text().split(/\s+/).reverse();
-    let line = [];
-    let lineNumber = 0;
-    const lineHeight = 1.2; // ems
-    const y = +textEl.attr("y");
+    let line = [], lineNumber = 0;
     const x = +textEl.attr("x");
+    const y = +textEl.attr("y");
 
-    textEl.text(null)  // clear existing
-      .attr("text-anchor", "middle"); // make sure parent <text> is centered
+    textEl.text(null).attr("text-anchor", "middle");
 
-    let tspan = textEl.append("tspan")
-      .attr("x", x)
-      .attr("y", y)
-      .attr("dy", "0em");
-
+    let tspan = textEl.append("tspan").attr("x", x).attr("dy", "0em");
     let word;
+
     while ((word = words.pop())) {
       line.push(word);
       tspan.text(line.join(" "));
@@ -170,11 +164,18 @@ function wrapText(text, width) {
         line = [word];
         tspan = textEl.append("tspan")
           .attr("x", x)
-          .attr("y", y)
           .attr("dy", ++lineNumber * lineHeight + "em")
           .text(word);
       }
     }
+
+    // ✅ Vertical centering: shift whole text block up by half its height
+    const tspans = textEl.selectAll("tspan").nodes();
+    const totalHeight = tspans.length * 1.2; // em units
+    tspans.forEach((span, i) => {
+      d3.select(span).attr("dy", (i - tspans.length / 2 + 0.5) * lineHeight + "em");
+    });
+    textEl.attr("y", y); // reset base
   });
 }
 
@@ -335,6 +336,7 @@ rotateSlider.addEventListener("input", ()=>{
 </script>
 </body>
 </html>
+
 
 
 
