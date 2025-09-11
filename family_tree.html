@@ -144,11 +144,22 @@ function collapse(node) {
 
 function wrapText(text, width) {
   text.each(function() {
-    const textEl = d3.select(this),
-          words = textEl.text().split(/\s+/).reverse();
-    let line = [], lineNumber = 0, lineHeight = 1.2,
-        y = textEl.attr("y"), x = textEl.attr("x"), dy = 0,
-        tspan = textEl.text(null).append("tspan").attr("x", x).attr("y", y).attr("dy", dy + "em").attr("text-anchor","middle");
+    const textEl = d3.select(this);
+    const words = textEl.text().split(/\s+/).reverse();
+    let line = [];
+    let lineNumber = 0;
+    const lineHeight = 1.2; // ems
+    const y = +textEl.attr("y");
+    const x = +textEl.attr("x");
+
+    textEl.text(null)  // clear existing
+      .attr("text-anchor", "middle"); // make sure parent <text> is centered
+
+    let tspan = textEl.append("tspan")
+      .attr("x", x)
+      .attr("y", y)
+      .attr("dy", "0em");
+
     let word;
     while ((word = words.pop())) {
       line.push(word);
@@ -157,8 +168,11 @@ function wrapText(text, width) {
         line.pop();
         tspan.text(line.join(" "));
         line = [word];
-        tspan = textEl.append("tspan").attr("x", x).attr("y", y)
-                      .attr("dy", ++lineNumber * lineHeight + dy + "em").attr("text-anchor","middle").text(word);
+        tspan = textEl.append("tspan")
+          .attr("x", x)
+          .attr("y", y)
+          .attr("dy", ++lineNumber * lineHeight + "em")
+          .text(word);
       }
     }
   });
@@ -321,6 +335,7 @@ rotateSlider.addEventListener("input", ()=>{
 </script>
 </body>
 </html>
+
 
 
 
