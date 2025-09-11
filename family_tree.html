@@ -82,7 +82,7 @@ const g = svg.append("g").attr("transform", "translate(60,60)");
 let root;
 
 const treeLayout = d3.tree()
-  .nodeSize([280, 0])
+  .nodeSize([280, 220])
   .separation((a, b) => (a.parent === b.parent ? 1.4 : 2));
 
 function formatDate(dateStr) {
@@ -336,6 +336,7 @@ rotateSlider.addEventListener("input", ()=>{
 </script>
 </body>
 </html>
+
 
 
 
