@@ -148,7 +148,7 @@ function wrapText(text, width) {
           words = textEl.text().split(/\s+/).reverse();
     let line = [], lineNumber = 0, lineHeight = 1.2,
         y = textEl.attr("y"), x = textEl.attr("x"), dy = 0,
-        tspan = textEl.text(null).append("tspan").attr("x", x).attr("y", y).attr("dy", dy + "em");
+        tspan = textEl.text(null).append("tspan").attr("x", x).attr("y", y).attr("dy", dy + "em").attr("text-anchor","middle");
     let word;
     while ((word = words.pop())) {
       line.push(word);
@@ -158,7 +158,7 @@ function wrapText(text, width) {
         tspan.text(line.join(" "));
         line = [word];
         tspan = textEl.append("tspan").attr("x", x).attr("y", y)
-                      .attr("dy", ++lineNumber * lineHeight + dy + "em").text(word);
+                      .attr("dy", ++lineNumber * lineHeight + dy + "em").attr("text-anchor","middle").text(word);
       }
     }
   });
@@ -321,6 +321,7 @@ rotateSlider.addEventListener("input", ()=>{
 </script>
 </body>
 </html>
+
 
 
 
