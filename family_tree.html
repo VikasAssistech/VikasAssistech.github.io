@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>History of Upadhyay Family</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <style>
+    body { margin:0; font-family: Inter, Arial, sans-serif; background:#f9fafb; }
+    h1 {
+      margin:0; padding:16px; text-align:center;
+      font-size:24px; font-weight:700; color:#1e293b;
+      background:#fff; box-shadow:0 2px 6px rgba(0,0,0,0.08);
+      position: sticky; top:0; z-index:30;
+    }
+    #controls {
+      position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%);
+      z-index: 20;
+      background: #fff; padding: 12px 16px; border-radius: 12px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+      display:flex; gap:10px; flex-wrap:wrap; justify-content:center;
+      max-width: 95%;
+      align-items:center;
+    }
+    #controls label { font-size:15px; font-weight:600; }
+    #controls input, #controls button, #controls a {
+      font-size:15px; padding:6px 10px; border-radius:8px;
+      border:1px solid #d1d5db; cursor:pointer; text-decoration:none;
+      color:#0f172a;
+    }
+    #controls button { background:#f3f4f6; }
+    #controls button:hover { background:#e5e7eb; }
+    #controls a { background:#25D366; color:#fff; font-weight:600; }
+    #controls a:hover { background:#1ebe57; }
+
+    svg { width: 100%; height: calc(100vh - 60px); background: #fbfdff; display:block; }
+
+    .unit rect {
+      fill:#fff; stroke-width: 3; rx:12; ry:12;
+      filter: drop-shadow(0 6px 16px rgba(2,6,23,0.06));
+    }
+    .male rect { stroke: #2563eb; }
+    .female rect { stroke: #db2777; }
+    .unknown rect { stroke: #6b7280; }
+
+    .name { font-weight: 600; font-size:18px; fill:#0f172a; }
+    .dobdod { font-size:14px; fill:#4b5563; }
+    .gen-label { font-size:14px; fill:#6b7280; font-style: italic; }
+    .heart { font-size:16px; fill:#dc2626; }
+
+    .link { fill:none; stroke:#9ca3af; stroke-width:1.6; stroke-linecap:round; }
+
+    @media (max-width:768px){
+      .unit rect { width:220px; height:160px; }
+      .name { font-size:14px; }
+      .dobdod { font-size:12px; }
+      .gen-label { font-size:12px; }
+      .heart { font-size:14px; }
+      #controls { flex-direction: column; padding:10px; gap:6px; }
+    }
+  </style>
+</head>
+<body>
+  <h1>History of Upadhyay Family from Past 7 Generations</h1>
+
+  <svg></svg>
+
+  <div id="controls">
+    <label>Upload JSON:</label>
+    <input id="fileInput" type="file" accept=".json">
+    <button id="fitBtn">Fit to Screen</button>
+    <label>Rotate View:</label>
+    <input id="rotateSlider" type="range" min="-180" max="180" value="0" style="width:120px;">
+    <a href="https://wa.me/918587096914?text=Hello%2C%20please%20share%20the%20missing%20details%20or%20any%20incorrect%20information." target="_blank">
+      WhatsApp Missing Info
+    </a>
+  </div>
+
+<script>
+const svg = d3.select("svg");
+const g = svg.append("g").attr("transform", "translate(60,60)");
+let root;
+
+const treeLayout = d3.tree()
+  .nodeSize([280, 180])
+  .separation((a, b) => (a.parent === b.parent ? 1.4 : 2));
+
+function formatDate(dateStr) {
+  if (!dateStr) return "";
+  const d = new Date(dateStr);
+  if (isNaN(d)) return dateStr;
+  const day = String(d.getDate()).padStart(2,"0");
+  const month = String(d.getMonth()+1).padStart(2,"0");
+  const year = d.getFullYear();
+  return `${day}-${month}-${year}`;
+}
+
+function buildCoupleUnits(family) {
+  const map = new Map(family.map(p => [p.id, p]));
+  const used = new Set();
+  const couples = [];
+
+  for (const p of family) {
+    if (used.has(p.id)) continue;
+    if (Array.isArray(p.spouses) && p.spouses.length > 0) {
+      const sid = typeof p.spouses[0] === "string" ? p.spouses[0] : p.spouses[0].id;
+      const spouse = map.get(sid);
+      if (spouse && !used.has(spouse.id)) {
+        const cid = [p.id, spouse.id].sort().join("_");
+        const childIds = Array.from(new Set([...(p.children||[]), ...(spouse.children||[])]));
+        couples.push({ id: cid, members: [p, spouse], childrenIds: childIds });
+        used.add(p.id); used.add(spouse.id);
+        continue;
+      }
+    }
+    couples.push({ id: p.id, members: [p], childrenIds: (p.children||[]).slice() });
+    used.add(p.id);
+  }
+
+  const idToCouple = new Map();
+  couples.forEach(c => c.members.forEach(m => idToCouple.set(m.id, c)));
+
+  couples.forEach(c => {
+    c.children = [];
+    (c.childrenIds || []).forEach(childId => {
+      const childCouple = idToCouple.get(childId);
+      if (childCouple && !c.children.includes(childCouple)) c.children.push(childCouple);
+    });
+  });
+
+  const hasParent = new Set();
+  couples.forEach(c => (c.children||[]).forEach(ch => hasParent.add(ch.id)));
+  const roots = couples.filter(c => !hasParent.has(c.id));
+  return { roots };
+}
+
+function collapse(node) {
+  if (node.children) {
+    node._children = node.children;
+    node._children.forEach(collapse);
+    node.children = null;
+  }
+}
+
+function wrapText(text, width) {
+  text.each(function() {
+    const textEl = d3.select(this),
+          words = textEl.text().split(/\s+/).reverse();
+    let line = [], lineNumber = 0, lineHeight = 1.2,
+        y = textEl.attr("y"), x = textEl.attr("x"), dy = 0,
+        tspan = textEl.text(null).append("tspan").attr("x", x).attr("y", y).attr("dy", dy + "em");
+    let word;
+    while ((word = words.pop())) {
+      line.push(word);
+      tspan.text(line.join(" "));
+      if (tspan.node().getComputedTextLength() > width) {
+        line.pop();
+        tspan.text(line.join(" "));
+        line = [word];
+        tspan = textEl.append("tspan").attr("x", x).attr("y", y)
+                      .attr("dy", ++lineNumber * lineHeight + dy + "em").text(word);
+      }
+    }
+  });
+}
+
+function renderTree(data) {
+  const family = data.family || [];
+  if (!Array.isArray(family) || family.length === 0) {
+    alert("JSON must contain a 'family' array.");
+    return;
+  }
+
+  const { roots } = buildCoupleUnits(family);
+  const treeData = (roots.length === 1) ? roots[0] : { id: "___fake_root___", members: [], children: roots };
+
+  root = d3.hierarchy(treeData, d => d.children);
+  root.x0 = 0; root.y0 = 0;
+
+  if (root.children) root.children.forEach(collapse);
+
+  update(root);
+  fitToScreen();
+}
+
+function update(source) {
+  const treeData = treeLayout(root);
+  const nodes = treeData.descendants();
+  const links = treeData.links();
+  nodes.forEach(d => { d.y = d.depth * 180; });
+
+  const nodeSel = g.selectAll("g.unit").data(nodes, d => d.data.id);
+  const nodeEnter = nodeSel.enter().append("g")
+    .attr("class", d => "unit " + (
+      (d.data.members && d.data.members[0] && d.data.members[0].gender === "male") ? "male" :
+      (d.data.members && d.data.members[0] && d.data.members[0].gender === "female") ? "female" : "unknown"))
+    .attr("transform", `translate(${source.x0},${source.y0})`)
+    .on("click", (event, d) => {
+      if (d.children) { d._children = d.children; d.children = null; }
+      else { d.children = d._children; d._children = null; }
+      update(d);
+      event.stopPropagation();
+    });
+
+  const rectW = 240, rectH = 140;
+  nodeEnter.filter(d => d.data.id !== "___fake_root___")
+    .append("rect")
+    .attr("x", -rectW/2).attr("y", -rectH/2)
+    .attr("width", rectW).attr("height", rectH);
+
+  nodeEnter.each(function(d) {
+    if (d.data.id === "___fake_root___") return;
+    const gNode = d3.select(this);
+    const members = d.data.members || [];
+    let yPos = -40;
+
+    gNode.append("text").attr("class","gen-label").attr("x",0).attr("y",yPos).attr("text-anchor","middle")
+      .text("Gen " + (members[0]?.generation || members[1]?.generation || "-"));
+    yPos += 18;
+
+    if (members[0]) {
+      const m = members[0];
+      const full = (m.name?.first || "") + (m.name?.last ? " " + m.name.last : "");
+      const t = gNode.append("text").attr("class","name").attr("x",0).attr("y",yPos).attr("text-anchor","middle").text(full);
+      wrapText(t, 200);
+      yPos += 28;
+      if (m.dob || m.dod) {
+        gNode.append("text").attr("class","dobdod").attr("x",0).attr("y",yPos).attr("text-anchor","middle")
+          .text((m.dob ? "b. " + formatDate(m.dob) : "") + (m.dod ? " - d. " + formatDate(m.dod) : ""));
+        yPos += 20;
+      }
+    }
+
+    if (members.length > 1) {
+      gNode.append("text").attr("class","heart").attr("x",0).attr("y",yPos).attr("text-anchor","middle").text("❤️");
+      yPos += 22;
+
+      const m2 = members[1];
+      const full2 = (m2.name?.first || "") + (m2.name?.last ? " " + m2.name.last : "");
+      const t2 = gNode.append("text").attr("class","name").attr("x",0).attr("y",yPos).attr("text-anchor","middle").text(full2);
+      wrapText(t2, 200);
+      yPos += 28;
+      if (m2.dob || m2.dod) {
+        gNode.append("text").attr("class","dobdod").attr("x",0).attr("y",yPos).attr("text-anchor","middle")
+          .text((m2.dob ? "b. " + formatDate(m2.dob) : "") + (m2.dod ? " - d. " + formatDate(m2.dod) : ""));
+      }
+    }
+  });
+
+  nodeEnter.merge(nodeSel)
+      .transition().duration(400)
+      .attr("transform", d => `translate(${d.x},${d.y})`)
+      .on("end", ()=>fitToScreen());
+
+  nodeSel.exit().remove();
+
+  const linkSel = g.selectAll("path.link").data(links, d => d.target.data.id);
+  linkSel.enter().insert("path","g").attr("class","link")
+    .attr("d", d => elbow({source:source,target:source}))
+    .merge(linkSel).transition().duration(400).attr("d", elbow);
+  linkSel.exit().remove();
+
+  nodes.forEach(d => { d.x0=d.x; d.y0=d.y; });
+}
+
+function elbow(d) {
+  const sx=d.source.x, sy=d.source.y, tx=d.target.x, ty=d.target.y;
+  const midY=(sy+ty)/2;
+  return `M${sx},${sy} V${midY} H${tx} V${ty}`;
+}
+
+const zoom = d3.zoom().scaleExtent([0.25,3]).on("zoom", e=>g.attr("transform", e.transform));
+svg.call(zoom);
+
+function fitToScreen(padding=60){
+  const bbox = g.node().getBBox();
+  const width = svg.node().clientWidth, height = svg.node().clientHeight;
+  if (bbox.width===0||bbox.height===0) return;
+  const scale = Math.min((width-padding)/bbox.width,(height-padding)/bbox.height,2);
+  const tx=(width-bbox.width*scale)/2 - bbox.x*scale;
+  const ty=(height-bbox.height*scale)/2 - bbox.y*scale;
+  svg.transition().duration(600).call(zoom.transform, d3.zoomIdentity.translate(tx,ty).scale(scale));
+}
+
+// Auto-load JSON
+window.addEventListener("DOMContentLoaded", () => {
+  fetch("family.json")
+    .then(res => res.json())
+    .then(data => { renderTree(data); })
+    .catch(err => console.warn("No family.json found, use upload instead:", err));
+});
+
+// File upload
+document.getElementById("fileInput").addEventListener("change",evt=>{
+  const file=evt.target.files[0]; if(!file) return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    try{ const json=JSON.parse(e.target.result); renderTree(json); }
+    catch(err){ alert("Invalid JSON: "+err.message); }
+  };
+  reader.readAsText(file);
+});
+
+// Fit button
+document.getElementById("fitBtn").addEventListener("click", ()=>fitToScreen());
+
+// Auto-fit on resize or orientation change
+window.addEventListener("resize", ()=>fitToScreen());
+window.addEventListener("orientationchange", ()=>fitToScreen());
+
+// Rotate slider
+const rotateSlider = document.getElementById("rotateSlider");
+rotateSlider.addEventListener("input", ()=>{
+    const angle = rotateSlider.value;
+    const svgWidth = svg.node().clientWidth;
+    const svgHeight = svg.node().clientHeight;
+    const cx = svgWidth / 2;
+    const cy = svgHeight / 2;
+    g.attr("transform", `translate(${cx},${cy}) rotate(${angle}) translate(${-cx},${-cy})`);
+});
+</script>
+</body>
+</html>
