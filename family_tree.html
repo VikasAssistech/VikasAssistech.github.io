@@ -82,7 +82,7 @@ const g = svg.append("g").attr("transform", "translate(60,60)");
 let root;
 
 const treeLayout = d3.tree()
-  .nodeSize([300, 260])
+  .nodeSize([280, 180])
   .separation((a, b) => (a.parent === b.parent ? 1.4 : 2));
 
 function formatDate(dateStr) {
@@ -238,11 +238,11 @@ function update(source) {
       const full = (m.name?.first || "") + (m.name?.last ? " " + m.name.last : "");
       const t = gNode.append("text").attr("class","name").attr("x",0).attr("y",yPos).attr("text-anchor","middle").text(full);
       wrapText(t, 200);
-      yPos += 28;
+      yPos += 24;
       if (m.dob || m.dod) {
         gNode.append("text").attr("class","dobdod").attr("x",0).attr("y",yPos).attr("text-anchor","middle")
           .text((m.dob ? "dob. " + formatDate(m.dob) : "") + (m.dod ? " - dod. " + formatDate(m.dod) : ""));
-        yPos += 20;
+        yPos += 18;
       }
     }
 
@@ -254,7 +254,7 @@ function update(source) {
       const full2 = (m2.name?.first || "") + (m2.name?.last ? " " + m2.name.last : "");
       const t2 = gNode.append("text").attr("class","name").attr("x",0).attr("y",yPos).attr("text-anchor","middle").text(full2);
       wrapText(t2, 200);
-      yPos += 28;
+      yPos += 24;
       if (m2.dob || m2.dod) {
         gNode.append("text").attr("class","dobdod").attr("x",0).attr("y",yPos).attr("text-anchor","middle")
           .text((m2.dob ? "b. " + formatDate(m2.dob) : "") + (m2.dod ? " - d. " + formatDate(m2.dod) : ""));
@@ -336,6 +336,7 @@ rotateSlider.addEventListener("input", ()=>{
 </script>
 </body>
 </html>
+
 
 
 
