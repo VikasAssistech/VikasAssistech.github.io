@@ -238,7 +238,7 @@ function update(source) {
       const full = (m.name?.first || "") + (m.name?.last ? " " + m.name.last : "");
       const t = gNode.append("text").attr("class","name").attr("x",0).attr("y",yPos).attr("text-anchor","middle").text(full);
       // wrapText(t, 200);
-      yPos += 22;
+      yPos += 18;
       if (m.dob || m.dod) {
         gNode.append("text").attr("class","dobdod").attr("x",0).attr("y",yPos).attr("text-anchor","middle")
           .text((m.dob ? "dob. " + formatDate(m.dob) : "") + (m.dod ? " - dod. " + formatDate(m.dod) : ""));
@@ -336,6 +336,7 @@ rotateSlider.addEventListener("input", ()=>{
 </script>
 </body>
 </html>
+
 
 
 
